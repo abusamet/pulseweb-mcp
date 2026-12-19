@@ -11,6 +11,7 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
+          cp .github/workflows/unpack.yml /tmp/unpack.yml
           mkdir -p /tmp/unpacked
           for z in *.zip; do unzip -o "$z" -d /tmp/unpacked; rm "$z"; done
           shopt -s dotglob nullglob
@@ -18,8 +19,11 @@ jobs:
           if [ "${#entries[@]}" -eq 1 ] && [ -d "${entries[0]}" ]; then src="${entries[0]}"; else src=/tmp/unpacked; fi
           rm -rf "$src/.git" "$src/__MACOSX"
           cp -a "$src"/. .
-          rm -f .github/workflows/unpack.yml
-          find . -name .DS_Store -delete
+          mkdir -p .github/workflows .github/workflows-pending
+          cp /tmp/unpack.yml .github/workflows/unpack.yml
+          for f in .github/workflows/*; do if [ "$f" != ".github/workflows/unpack.yml" ] && [ -e "$f" ]; then mv "$f" .github/workflows-pending/; fi; done
+          rmdir .github/workflows-pending 2>/dev/null || true
+          find . -path ./.git -prune -o -name .DS_Store -delete
           rm -rf __MACOSX
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
