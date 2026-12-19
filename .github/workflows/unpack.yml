@@ -1,0 +1,29 @@
+name: unpack
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack archive
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/unpacked
+          for z in *.zip; do unzip -o "$z" -d /tmp/unpacked; rm "$z"; done
+          shopt -s dotglob nullglob
+          entries=(/tmp/unpacked/*)
+          if [ "${#entries[@]}" -eq 1 ] && [ -d "${entries[0]}" ]; then src="${entries[0]}"; else src=/tmp/unpacked; fi
+          rm -rf "$src/.git" "$src/__MACOSX"
+          cp -a "$src"/. .
+          rm -f .github/workflows/unpack.yml
+          find . -name .DS_Store -delete
+          rm -rf __MACOSX
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Initial release v0.1.0"
+          git push
