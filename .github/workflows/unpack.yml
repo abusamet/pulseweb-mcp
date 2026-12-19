@@ -23,7 +23,7 @@ jobs:
           cp /tmp/unpack.yml .github/workflows/unpack.yml
           for f in .github/workflows/*; do if [ "$f" != ".github/workflows/unpack.yml" ] && [ -e "$f" ]; then mv "$f" .github/workflows-pending/; fi; done
           rmdir .github/workflows-pending 2>/dev/null || true
-          find . -path ./.git -prune -o -name .DS_Store -delete
+          rm -f .DS_Store
           rm -rf __MACOSX
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
