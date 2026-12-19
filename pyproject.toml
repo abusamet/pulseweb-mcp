@@ -1,0 +1,16 @@
+[build-system]
+requires=["setuptools>=61"]
+build-backend="setuptools.build_meta"
+[project]
+name="pulseweb-mcp"
+version="0.1.0"
+description="Real-time web intelligence MCP server: fetch, extract, summarize, monitor changes"
+readme="README.md"
+license={text="MIT"}
+authors=[{name="Abu Samet Ibna Haque"}]
+requires-python=">=3.11"
+keywords=['mcp', 'web-scraping', 'rss', 'monitoring', 'summarization', 'ai-agents']
+[project.scripts]
+pulseweb-mcp="pulseweb_mcp.cli:main"
+[tool.setuptools.packages.find]
+where=["src"]
